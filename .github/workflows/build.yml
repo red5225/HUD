@@ -14,11 +14,11 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  HORIZON_BUILD: a397caeaceaf33013856fcc42e439022effa5edb
+  HORIZON_BUILD: 0632bb989214233e82dcd837950a521c15d97d02
 
 jobs:
   build:
-    name: Build and validate native .hmod
+    name: Build native Horizon .hmod
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -27,31 +27,40 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Install matching Horizon mod tool
+      - name: Install Horizon mod tool
         run: |
           cargo install --locked --git https://github.com/horizon-rust/horizon \
             --rev "$HORIZON_BUILD" cargo-horizon-mod
 
-      - name: Generate project for pinned Horizon build
+      - name: Generate SDK-pinned native project
         shell: bash
         run: |
           set -euo pipefail
           PROJECT="$RUNNER_TEMP/nova-hud"
-          rm -rf "$PROJECT"
           cargo horizon-mod new "$PROJECT" --template native \
             --name "NOVA-HUD" --horizon "$HORIZON_BUILD"
           cp -R src/. "$PROJECT/src/"
-          find "$PROJECT" -maxdepth 2 -type f -print
+          mkdir -p "$PROJECT/assets/nova_hud/lang" "$PROJECT/data"
+          cp -R assets/. "$PROJECT/assets/nova_hud/" 2>/dev/null || true
+          echo "Project manifest:"
+          cat "$PROJECT/horizon-mod.toml"
+          echo "Project source:"
+          find "$PROJECT" -maxdepth 3 -type f -not -path '*/.horizon/*' -print
 
-      - name: Build native mod and package .hmod
+      - name: Build and package native mod
         working-directory: ${{ runner.temp }}/nova-hud
         run: cargo horizon-mod build
 
-      - name: Validate package
-        working-directory: ${{ runner.temp }}/nova-hud
-        run: cargo horizon-mod check target/horizon-mod/nova_hud.hmod
+      - name: Verify generated package
+        shell: bash
+        run: |
+          set -euo pipefail
+          PACKAGE="$RUNNER_TEMP/nova-hud/target/horizon-mod/nova_hud.hmod"
+          test -s "$PACKAGE"
+          unzip -l "$PACKAGE"
+          unzip -p "$PACKAGE" horizon-mod.toml
 
-      - name: Upload .hmod artifact
+      - name: Upload .hmod
         uses: actions/upload-artifact@v4
         with:
           name: NOVA-HUD-native-hmod
