@@ -13,9 +13,12 @@ concurrency:
   group: nova-hud-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  HORIZON_BUILD: a397caeaceaf33013856fcc42e439022effa5edb
+
 jobs:
   build:
-    name: Build native .hmod
+    name: Build and validate native .hmod
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -24,39 +27,34 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Install Horizon mod tool
-        run: cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
+      - name: Install matching Horizon mod tool
+        run: |
+          cargo install --locked --git https://github.com/horizon-rust/horizon \
+            --rev "$HORIZON_BUILD" cargo-horizon-mod
 
-      - name: Generate SDK-pinned native project
+      - name: Generate project for pinned Horizon build
         shell: bash
         run: |
           set -euo pipefail
           PROJECT="$RUNNER_TEMP/nova_hud_project"
           rm -rf "$PROJECT"
-          cargo horizon-mod new "$PROJECT" --template native --name "NOVA-HUD"
-          mkdir -p "$PROJECT/src"
+          cargo horizon-mod new "$PROJECT" --template native \
+            --name "NOVA-HUD" --horizon "$HORIZON_BUILD"
           cp -R src/. "$PROJECT/src/"
-          mkdir -p "$PROJECT/assets" "$PROJECT/data"
+          find "$PROJECT" -maxdepth 2 -type f -print
 
-      - name: Compile Rust crate against generated Horizon SDK
-        working-directory: ${{ runner.temp }}/nova_hud_project
-        run: cargo check --all-targets
-
-      - name: Package .hmod
+      - name: Build native mod and package .hmod
         working-directory: ${{ runner.temp }}/nova_hud_project
         run: cargo horizon-mod build
 
-      - name: Verify package exists
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -s "$RUNNER_TEMP/nova_hud_project/target/horizon-mod/nova_hud.hmod"
-          file "$RUNNER_TEMP/nova_hud_project/target/horizon-mod/nova_hud.hmod"
+      - name: Validate package
+        working-directory: ${{ runner.temp }}/nova_hud_project
+        run: cargo horizon-mod check target/horizon-mod/nova_hud.hmod
 
       - name: Upload .hmod artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NOVA-HUD-hmod
+          name: NOVA-HUD-native-hmod
           path: ${{ runner.temp }}/nova_hud_project/target/horizon-mod/nova_hud.hmod
           if-no-files-found: error
           retention-days: 30
