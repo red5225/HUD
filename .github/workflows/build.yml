@@ -1,4 +1,4 @@
-name: Build NOVA-HUD Resource Counter
+name: Build NOVA-HITBOX
 
 on:
   push:
@@ -10,13 +10,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: nova-hud-${{ github.ref }}
+  group: nova-hitbox-${{ github.ref }}
   cancel-in-progress: true
 
 env:
-  # Use the newest published/signed Horizon SDK tag rather than an unreleased
-  # main-branch commit. This SDK includes text-list settings and inventory
-  # slot backing required by NOVA-HUD.
   HORIZON_BUILD: 0632bb989214233e82dcd837950a521c15d97d02
 
 jobs:
@@ -26,52 +23,39 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
-
       - name: Install Horizon mod tool
         run: |
           cargo install --locked --git https://github.com/horizon-rust/horizon \
             --rev "$HORIZON_BUILD" cargo-horizon-mod
-
       - name: Generate SDK-pinned native project
         shell: bash
         run: |
           set -euo pipefail
-          PROJECT="$RUNNER_TEMP/nova-hud"
+          PROJECT="$RUNNER_TEMP/nova-hitbox"
           cargo horizon-mod new "$PROJECT" --template native \
-            --name "NOVA-HUD" --horizon "$HORIZON_BUILD"
+            --name "NOVA-HITBOX" --horizon "$HORIZON_BUILD"
           cp -R src/. "$PROJECT/src/"
-          mkdir -p "$PROJECT/assets/nova_hud"
-          if [[ -d assets ]]; then
-            # Keep the repository's assets/<mod id>/... tree intact.
-            cp -R assets/. "$PROJECT/assets/"
-          fi
-          # This is a client HUD: it reads local inventory and changes no server state.
+          mkdir -p "$PROJECT/assets/nova_hitbox"
+          if [[ -d assets ]]; then cp -R assets/. "$PROJECT/assets/"; fi
           sed -i 's/^side = "both"/side = "client"/' "$PROJECT/horizon-mod.toml"
-          echo "Generated project manifest:"
           cat "$PROJECT/horizon-mod.toml"
-          echo "Generated project source:"
-          find "$PROJECT" -maxdepth 3 -type f -not -path '*/.horizon/*' -print
-
       - name: Build and package native mod
-        working-directory: ${{ runner.temp }}/nova-hud
+        working-directory: ${{ runner.temp }}/nova-hitbox
         run: cargo horizon-mod build
-
       - name: Verify generated package
         shell: bash
         run: |
           set -euo pipefail
-          PACKAGE="$RUNNER_TEMP/nova-hud/target/horizon-mod/nova_hud.hmod"
+          PACKAGE="$RUNNER_TEMP/nova-hitbox/target/horizon-mod/nova_hitbox.hmod"
           test -s "$PACKAGE"
           unzip -l "$PACKAGE"
           unzip -p "$PACKAGE" horizon-mod.toml
-
       - name: Upload .hmod
         uses: actions/upload-artifact@v4
         with:
-          name: NOVA-RESOURCE-COUNTER-native-hmod
-          path: ${{ runner.temp }}/nova-hud/target/horizon-mod/nova_hud.hmod
+          name: NOVA-HITBOX-native-hmod
+          path: ${{ runner.temp }}/nova-hitbox/target/horizon-mod/nova_hitbox.hmod
           if-no-files-found: error
           retention-days: 30
