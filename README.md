@@ -1,32 +1,24 @@
-# NOVA-HITBOX
+# Horizon HUD Fixes
 
-A client-side Horizon native mod that draws cyan 3D hitbox-style wireframes around living entities.
+A client-side native Rust mod for Horizon. The current feature is a toggleable 3D wireframe overlay around living entities.
 
-## Features
+## Current feature
 
-- Draws a 3D box around visible players, mobs and animals.
-- Toggle **Enable hitboxes** in **Options → Mods → NOVA-HITBOX → Config**.
-- Visual only: does not change entity collision, reach, damage, movement, packets or server state.
-- No keybind required.
+- Cyan 3D hitbox-style outlines around living entities rendered in view.
+- Enable/disable in **Options → Mods → Horizon HUD Fixes → Config**.
+- Visual only: does not change collision, reach, damage, movement, packets, or server state.
 
-## Coverage
+## Coverage and limitations
 
-The current implementation uses Horizon's `render_living_pre` hook, which is called for living entities (players, mobs and animals) in view. It does not currently cover dropped item entities, projectiles, boats, minecarts or other non-living entities. The wireframe uses a standard-sized box rather than querying each entity's exact collision AABB.
+The implementation uses Horizon's `render_living_pre` hook, which is called for mobs, players and armour stands in view. It does not cover dropped items, projectiles, boats, minecarts or the ender dragon. The current outline uses a standard-sized box, not each entity's exact collision AABB.
 
-## Build
+## Build on GitHub
 
-GitHub Actions builds the native `.hmod` against the pinned Horizon SDK revision.
+Every push to `main` runs **Build Horizon HUD Fixes**. The workflow installs the Horizon mod tool, scaffolds a native mod against the pinned Horizon SDK build, compiles it, and uploads `horizon_hud_fixes.hmod` as a workflow artifact.
 
-1. Open **Actions** in this repository.
-2. Run or open **Build NOVA-HITBOX**.
-3. Download the `NOVA-HITBOX-native-hmod` artifact from a successful run.
+1. Open the repository's **Actions** tab.
+2. Select **Build Horizon HUD Fixes**.
+3. Open the latest run and wait for the build job.
+4. Download the `Horizon-HUD-Fixes-hmod` artifact.
 
-## Install
-
-Extract the artifact and build it for your Horizon instance:
-
-```sh
-horizon-launcher native-build "/path/to/extracted/nova_hitbox" --instance "Your Instance" --trust-native-code
-```
-
-Only trust native mods whose source you have reviewed. Native code runs with your user permissions.
+The launcher compiles native mod source against the exact Horizon build used by the target instance. Only install native mods whose source you trust.
