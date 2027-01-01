@@ -1,4 +1,4 @@
-name: Build NOVA-HUD
+name: Build NOVA-HUD Resource Counter
 
 on:
   push:
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  HORIZON_BUILD: 0632bb989214233e82dcd837950a521c15d97d02
+  HORIZON_BUILD: 22d8ef96c049eb98cd400e4466524e823ed6a1b0
 
 jobs:
   build:
@@ -40,11 +40,15 @@ jobs:
           cargo horizon-mod new "$PROJECT" --template native \
             --name "NOVA-HUD" --horizon "$HORIZON_BUILD"
           cp -R src/. "$PROJECT/src/"
-          mkdir -p "$PROJECT/assets/nova_hud/lang" "$PROJECT/data"
-          cp -R assets/. "$PROJECT/assets/nova_hud/" 2>/dev/null || true
-          echo "Project manifest:"
+          mkdir -p "$PROJECT/assets/nova_hud/lang"
+          if [[ -d assets ]]; then
+            cp -R assets/. "$PROJECT/assets/nova_hud/"
+          fi
+          # This is a client HUD: it reads local inventory and changes no server state.
+          sed -i 's/^side = "both"/side = "client"/' "$PROJECT/horizon-mod.toml"
+          echo "Generated project manifest:"
           cat "$PROJECT/horizon-mod.toml"
-          echo "Project source:"
+          echo "Generated project source:"
           find "$PROJECT" -maxdepth 3 -type f -not -path '*/.horizon/*' -print
 
       - name: Build and package native mod
@@ -63,7 +67,7 @@ jobs:
       - name: Upload .hmod
         uses: actions/upload-artifact@v4
         with:
-          name: NOVA-HUD-native-hmod
+          name: NOVA-RESOURCE-COUNTER-native-hmod
           path: ${{ runner.temp }}/nova-hud/target/horizon-mod/nova_hud.hmod
           if-no-files-found: error
           retention-days: 30
