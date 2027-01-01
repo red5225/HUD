@@ -1,0 +1,4 @@
+{
+  "horizon_hud_fixes.setting.enabled": "Enable entity hitboxes",
+  "horizon_hud_fixes.setting.enabled.tooltip": "Draw cyan 3D outlines around visible living entities."
+}
