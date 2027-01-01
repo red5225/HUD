@@ -41,8 +41,10 @@ jobs:
             --name "Horizon HUD Fixes" --horizon "$HORIZON_BUILD"
           cp -R src/. "$PROJECT/src/"
           if [[ -d assets ]]; then
-            mkdir -p "$PROJECT/assets/horizon_hud_fixes"
-            cp -R assets/. "$PROJECT/assets/"
+            mkdir -p "$PROJECT/assets/horizon_hud_fixes/lang"
+            if [[ -f assets/nova_hitbox/lang/en_us.json ]]; then
+              cp assets/nova_hitbox/lang/en_us.json "$PROJECT/assets/horizon_hud_fixes/lang/en_us.json"
+            fi
           fi
           echo "Generated native project:"
           cat "$PROJECT/horizon-mod.toml"
