@@ -1,4 +1,4 @@
-name: Build NOVA-HITBOX
+name: Build Horizon HUD Fixes
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: nova-hitbox-${{ github.ref }}
+  group: horizon-hud-fixes-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -18,44 +18,56 @@ env:
 
 jobs:
   build:
-    name: Build native Horizon .hmod
+    name: Compile native Horizon mod
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
-      - name: Install Horizon mod tool
+
+      - name: Install matching Horizon mod tool
         run: |
           cargo install --locked --git https://github.com/horizon-rust/horizon \
             --rev "$HORIZON_BUILD" cargo-horizon-mod
+
       - name: Generate SDK-pinned native project
         shell: bash
         run: |
           set -euo pipefail
-          PROJECT="$RUNNER_TEMP/nova-hitbox"
+          PROJECT="$RUNNER_TEMP/horizon-hud-fixes"
           cargo horizon-mod new "$PROJECT" --template native \
-            --name "NOVA-HITBOX" --horizon "$HORIZON_BUILD"
+            --name "Horizon HUD Fixes" --horizon "$HORIZON_BUILD"
           cp -R src/. "$PROJECT/src/"
-          mkdir -p "$PROJECT/assets/nova_hitbox"
-          if [[ -d assets ]]; then cp -R assets/. "$PROJECT/assets/"; fi
-          sed -i 's/^side = "both"/side = "client"/' "$PROJECT/horizon-mod.toml"
+          if [[ -d assets ]]; then
+            mkdir -p "$PROJECT/assets/horizon_hud_fixes"
+            cp -R assets/. "$PROJECT/assets/"
+          fi
+          echo "Generated native project:"
           cat "$PROJECT/horizon-mod.toml"
-      - name: Build and package native mod
-        working-directory: ${{ runner.temp }}/nova-hitbox
+
+      - name: Check Rust mod against pinned SDK
+        working-directory: ${{ runner.temp }}/horizon-hud-fixes
+        run: cargo horizon-mod check
+
+      - name: Build and package .hmod
+        working-directory: ${{ runner.temp }}/horizon-hud-fixes
         run: cargo horizon-mod build
-      - name: Verify generated package
+
+      - name: Verify package
         shell: bash
         run: |
           set -euo pipefail
-          PACKAGE="$RUNNER_TEMP/nova-hitbox/target/horizon-mod/nova_hitbox.hmod"
+          PACKAGE="$RUNNER_TEMP/horizon-hud-fixes/target/horizon-mod/horizon_hud_fixes.hmod"
           test -s "$PACKAGE"
-          unzip -l "$PACKAGE"
-          unzip -p "$PACKAGE" horizon-mod.toml
-      - name: Upload .hmod
+          unzip -t "$PACKAGE"
+          echo "Verified package: $PACKAGE"
+
+      - name: Upload compiled .hmod
         uses: actions/upload-artifact@v4
         with:
-          name: NOVA-HITBOX-native-hmod
-          path: ${{ runner.temp }}/nova-hitbox/target/horizon-mod/nova_hitbox.hmod
+          name: Horizon-HUD-Fixes-hmod
+          path: ${{ runner.temp }}/horizon-hud-fixes/target/horizon-mod/horizon_hud_fixes.hmod
           if-no-files-found: error
           retention-days: 30
