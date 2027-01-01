@@ -1,0 +1,62 @@
+name: Build NOVA-HUD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nova-hud-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build native .hmod
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Horizon mod tool
+        run: cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
+
+      - name: Generate SDK-pinned native project
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROJECT="$RUNNER_TEMP/nova_hud_project"
+          rm -rf "$PROJECT"
+          cargo horizon-mod new "$PROJECT" --template native --name "NOVA-HUD"
+          mkdir -p "$PROJECT/src"
+          cp -R src/. "$PROJECT/src/"
+          mkdir -p "$PROJECT/assets" "$PROJECT/data"
+
+      - name: Compile Rust crate against generated Horizon SDK
+        working-directory: ${{ runner.temp }}/nova_hud_project
+        run: cargo check --all-targets
+
+      - name: Package .hmod
+        working-directory: ${{ runner.temp }}/nova_hud_project
+        run: cargo horizon-mod build
+
+      - name: Verify package exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$RUNNER_TEMP/nova_hud_project/target/horizon-mod/nova_hud.hmod"
+          file "$RUNNER_TEMP/nova_hud_project/target/horizon-mod/nova_hud.hmod"
+
+      - name: Upload .hmod artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-HUD-hmod
+          path: ${{ runner.temp }}/nova_hud_project/target/horizon-mod/nova_hud.hmod
+          if-no-files-found: error
+          retention-days: 30
