@@ -1,0 +1,5 @@
+{
+  "nova_hitbox.category.visuals": "Visuals",
+  "nova_hitbox.setting.enabled": "Enable hitboxes",
+  "nova_hitbox.setting.enabled.tooltip": "Draw 3D hitbox outlines around visible living entities."
+}
