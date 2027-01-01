@@ -13,12 +13,20 @@ const COLOR: u32 = 0xD9_35E7FF;
 struct NovaHitbox;
 
 fn edge(draw: &mut dyn BlockEntityDrawContext, from: [f32; 3], to: [f32; 3]) {
+    // A narrow rectangular prism between two points (not a diagonal solid box).
+    let mut lo = [0.0f32; 3];
+    let mut hi = [0.0f32; 3];
+    for axis in 0..3 {
+        lo[axis] = from[axis].min(to[axis]) - EDGE;
+        hi[axis] = from[axis].max(to[axis]) + EDGE;
+        if (hi[axis] - lo[axis]).abs() < EDGE * 2.0 {
+            lo[axis] = from[axis].min(to[axis]) - EDGE;
+            hi[axis] = from[axis].max(to[axis]) + EDGE;
+        }
+    }
     let face = mod_api::CubeFace::new("block/white_concrete");
-    let faces = [
-        Some(face), Some(face), Some(face),
-        Some(face), Some(face), Some(face),
-    ];
-    let _ = draw.cube(from, to, faces, COLOR);
+    let faces = [Some(face), Some(face), Some(face), Some(face), Some(face), Some(face)];
+    let _ = draw.cube(lo, hi, faces, COLOR);
 }
 
 fn draw_box(draw: &mut dyn BlockEntityDrawContext, width: f32, height: f32, depth: f32) {
@@ -62,14 +70,6 @@ impl Hooks for NovaHitbox {
         // Living entities are drawn in a feet-origin, body-relative coordinate space.
         // A standard Minecraft-sized box is used here; the renderer hook covers
         // players, mobs and animals (not dropped items/projectiles).
-        let kind = event.entity.kind;
-        let (width, height, depth) = if kind == "minecraft:slime" || kind == "minecraft:magma_cube" {
-            (WIDTH, HEIGHT, DEPTH)
-        } else if kind == "minecraft:ender_dragon" {
-            (WIDTH, HEIGHT, DEPTH)
-        } else {
-            (WIDTH, HEIGHT, DEPTH)
-        };
-        draw_box(event.draw, width, height, depth);
+        draw_box(event.draw, WIDTH, HEIGHT, DEPTH);
     }
 }
