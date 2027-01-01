@@ -7,7 +7,7 @@ const EDGE: f32 = 0.025;
 const WIDTH: f32 = 0.60;
 const HEIGHT: f32 = 1.80;
 const DEPTH: f32 = 0.60;
-const COLOR: u32 = 0xD9_35E7FF;
+const COLOR: u32 = 0x35E7FF; // Cube tint is 0xRRGGBB, not ARGB.
 
 #[derive(Default)]
 struct NovaHitbox;
@@ -24,7 +24,13 @@ fn edge(draw: &mut dyn BlockEntityDrawContext, from: [f32; 3], to: [f32; 3]) {
             hi[axis] = from[axis].max(to[axis]) + EDGE;
         }
     }
-    let face = mod_api::CubeFace::new("block/white_concrete");
+    // BlockEntityDrawContext::cube takes model texels (16 texels = 1 block),
+    // while this helper's coordinates are in blocks. Convert before submitting.
+    for axis in 0..3 {
+        lo[axis] *= 16.0;
+        hi[axis] *= 16.0;
+    }
+    let face = mod_api::CubeFace::new("minecraft:block/white_concrete");
     let faces = [Some(face), Some(face), Some(face), Some(face), Some(face), Some(face)];
     let _ = draw.cube(lo, hi, faces, COLOR);
 }
