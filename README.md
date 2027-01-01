@@ -1,39 +1,50 @@
 # NOVA-HUD
 
-A client-side Minecraft HUD mod for Horizon.
+A client-side native HUD mod for Horizon.
 
-## Target design
+## What it does
 
-- Remove all nine hotbar slot backgrounds and the outer hotbar frame.
-- Remove the selected-slot square/outline.
-- Render hotbar item icons directly over the game view.
-- Preserve item counts and durability indicators.
-- Keep the rest of the vanilla HUD intact.
+- Removes the vanilla hotbar frame and all nine slot backgrounds.
+- Removes the selected-slot square.
+- Draws the live hotbar item stacks directly over the game view.
+- Keeps item count and durability decorations through Horizon's stack renderer.
+- Adds a very subtle translucent glow under the selected item.
+- Leaves every other HUD layer vanilla.
 
 ## Build
 
-GitHub Actions builds a native `.hmod` against the pinned Horizon SDK.
+GitHub Actions builds a native `.hmod` source package against the pinned
+Horizon SDK.
 
 1. Open the **Actions** tab.
 2. Select **Build NOVA-HUD**.
-3. Run the workflow with **Run workflow**, or push a commit to `main`.
-4. Open the successful run and download **NOVA-HUD-native-hmod** under Artifacts.
+3. Open the latest successful run.
+4. Download **NOVA-HUD-native-hmod** under Artifacts.
 
-The artifact is `nova_hud.hmod`. Native mods go in the instance's
-`horizon-native-mods/` folder. Enable it in `horizon-mods.txt` with:
+The artifact is `nova_hud.hmod`. It is a native source package: the Horizon
+launcher compiles it for the selected game instance.
 
-```text
-mod.nova_hud:true
+## Install
+
+1. Download and extract `nova_hud.hmod` (it is a ZIP archive).
+2. Open the extracted folder in Terminal.
+3. Build it for your Horizon instance, allowing native code:
+
+```sh
+horizon-launcher native-build "/path/to/extracted/nova_hud" --instance "Your Instance" --trust-native-code
 ```
 
-## Implementation status
+Only trust native mods whose source you have reviewed. Native code runs with
+your user permissions.
 
-The repository contains the native mod entry point and CI packaging pipeline.
-The transparent hotbar rendering hooks are not implemented yet. They must be
-added against the exact pinned Horizon GUI hook signatures while preserving
-vanilla item count and durability rendering. The initial package is a buildable
-scaffold, not yet the finished visual HUD.
+## Development
 
-## SDK pin
+The hook implementation is in `src/lib.rs`. It listens only to Horizon's
+`gui_layer_pre` hook for the `hotbar` layer, reads the local player's menu
+slots, and cancels the vanilla layer only after it has identified the hotbar
+slots. It uses the public `DrawContext` stack renderer so item icons and
+vanilla count/durability decorations stay intact.
 
-Horizon build: `a397caeaceaf33013856fcc42e439022effa5edb`.
+The project is generated against Horizon build
+`0632bb989214233e82dcd837950a521c15d97d02` in CI; the SDK itself is fetched
+by the Horizon tool and is not committed.
