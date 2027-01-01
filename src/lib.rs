@@ -8,7 +8,8 @@
 
 use mod_api::{
     self, ClientHost, ClientTickPreEvent, GuiRenderPostEvent, Hooks,
-    Identifier, ItemKey, MenuSlotBacking, Registrar, RegistrationContext, SettingSpec,
+    Identifier, InputKeyEvent, ItemKey, KeyAction, MenuSlotBacking, Registrar,
+    RegistrationContext, SettingSpec,
 };
 
 use std::sync::Mutex;
@@ -354,6 +355,14 @@ impl Hooks for NovaResources {
                 };
                 let _ = registrar.categorize_setting(&key, category);
             }
+        }
+    }
+
+    fn input_key(&self, host: &mut dyn ClientHost, event: &mut InputKeyEvent<'_>) {
+        // F8 opens the actual Horizon settings screen for this mod, where the
+        // tracked resource list and each minimum can be edited in-game.
+        if event.action == KeyAction::Press && event.key == "key.keyboard.f8" && host.playing() {
+            host.open_mod_settings(MOD_ID);
         }
     }
 
