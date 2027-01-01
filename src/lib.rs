@@ -1,11 +1,10 @@
 //! NOVA-HUD: a minimal, borderless native hotbar for Horizon.
 //!
-//! We replace only the vanilla "hotbar" GUI layer. The item stacks are read
-//! from the live local-player menu using its typed Player(0..=8) slot roles,
-//! so the implementation also works while a container menu is open.
+//! Replaces only the vanilla "hotbar" GUI layer. Slot identities are obtained
+//! from the current menu's typed Player(0..=8) layout, not guessed indices.
 
 use mod_api::{
-    self, ClientHost, DrawContext, Flow, GuiLayerPreEvent, Hooks, MenuSlotKind,
+    self, ClientHost, Flow, GuiLayerPreEvent, Hooks, MenuSlotKind,
 };
 
 #[derive(Default)]
@@ -18,7 +17,6 @@ impl Hooks for NovaHud {
         host: &dyn ClientHost,
         event: &mut GuiLayerPreEvent<'_>,
     ) -> Flow {
-        // Leave every other HUD layer completely vanilla.
         if event.layer != "hotbar" {
             return Flow::Continue;
         }
@@ -33,52 +31,56 @@ impl Hooks for NovaHud {
             return Flow::Continue;
         };
 
+        // Resolve every hotbar slot before cancelling vanilla. This avoids
+        // hiding the original HUD if a menu layout cannot identify all slots.
+        let mut menu_slots: [Option<usize>; 9] = [None; 9];
+        for (menu_index, kind) in kinds.iter().enumerate() {
+            if let MenuSlotKind::Player(inventory_slot) = kind {
+                if *inventory_slot < 9 {
+                    menu_slots[*inventory_slot as usize] = Some(menu_index);
+                }
+            }
+        }
+        if menu_slots.iter().any(Option::is_none) {
+            return Flow::Continue;
+        }
+
         let selected = player.selected_slot(host).unwrap_or(0);
         let [screen_width, screen_height] = event.draw.size();
+        let left = (screen_width - 182.0) * 0.5;
+        let top = screen_height - 22.0;
 
-        // Vanilla's 182x22 hotbar footprint, with 20 GUI pixels per slot.
-        // Only the item layer is retained; the nine backgrounds and frame
-        // are intentionally not drawn.
-        let hotbar_left = (screen_width - 182.0) * 0.5;
-        let hotbar_top = screen_height - 22.0;
-        let mut found_hotbar = false;
+        for slot in 0..9 {
+            let x = left + 3.0 + slot as f32 * 20.0;
+            let y = top + 3.0;
 
-        for (menu_slot, kind) in kinds.iter().enumerate() {
-            let MenuSlotKind::Player(inventory_slot) = kind else {
-                continue;
-            };
-            if *inventory_slot > 8 {
-                continue;
-            }
-
-            found_hotbar = true;
-            let slot = *inventory_slot as usize;
-            let x = hotbar_left + 3.0 + slot as f32 * 20.0;
-            let y = hotbar_top + 3.0;
-
-            // A restrained translucent glow, not a selected-slot square.
+            // A subtle under-icon glow, never a square or slot panel.
             if slot == selected {
-                event.draw.fill([x - 1.0, y - 1.0, 18.0, 18.0], 0x30A8E8FF);
+                event.draw.fill([x - 1.0, y + 14.0, 18.0, 3.0], 0x4588D8FF);
                 event.draw.fill_gradient(
-                    [x - 1.0, y + 15.0, 18.0, 2.0],
+                    [x - 1.0, y + 17.0, 18.0, 2.0],
+                    0x2088D8FF,
                     0x0088D8FF,
-                    0x7088D8FF,
                 );
             }
 
-            // DrawContext's stack renderer retains the item's model,
-            // durability bar and vanilla count decoration.
-            if let Some(Some(stack)) = menu.slot(host, menu_slot) {
-                event.draw.gui_draw_item_with(&stack, [x, y], None);
+            if let Some(Some(stack)) = menu.slot(host, menu_slots[slot].unwrap()) {
+                let count = stack.count();
+                let count_text = if count > 1 {
+                    Some(count.to_string())
+                } else {
+                    None
+                };
+                // Horizon draws the real item model and its durability
+                // decoration; the optional text restores the stack count.
+                event.draw.gui_draw_item_with(
+                    &stack,
+                    [x, y],
+                    count_text.as_deref(),
+                );
             }
         }
 
-        // If the current menu layout cannot identify the hotbar, do not hide
-        // vanilla's HUD and risk making the player's items disappear.
-        if found_hotbar {
-            Flow::Cancel
-        } else {
-            Flow::Continue
-        }
+        Flow::Cancel
     }
 }
