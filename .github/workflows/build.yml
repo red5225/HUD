@@ -1,4 +1,4 @@
-name: Build Horizon HUD Fixes
+name: Build Horizon ESP
 
 on:
   push:
@@ -40,12 +40,13 @@ jobs:
           cargo horizon-mod new "$PROJECT" --template native \
             --name "Horizon HUD Fixes" --horizon "$HORIZON_BUILD"
           cp -R src/. "$PROJECT/src/"
-          if [[ -d assets ]]; then
+          if [[ -f assets/horizon_hud_fixes/lang/en_us.json ]]; then
             mkdir -p "$PROJECT/assets/horizon_hud_fixes/lang"
-            if [[ -f assets/nova_hitbox/lang/en_us.json ]]; then
-              cp assets/nova_hitbox/lang/en_us.json "$PROJECT/assets/horizon_hud_fixes/lang/en_us.json"
-            fi
+            cp assets/horizon_hud_fixes/lang/en_us.json \
+              "$PROJECT/assets/horizon_hud_fixes/lang/en_us.json"
           fi
+          # This mod registers client hooks and should only load on clients.
+          sed -i 's/^side = "both"$/side = "client"/' "$PROJECT/horizon-mod.toml"
           echo "Generated native project:"
           cat "$PROJECT/horizon-mod.toml"
 
