@@ -40,14 +40,14 @@ fn draw_box(draw: &mut dyn BlockEntityDrawContext, width: f32, height: f32, dept
 
     // Four vertical edges.
     for &(x, z) in &[(x0, z0), (x0, z1), (x1, z0), (x1, z1)] {
-        edge(draw, [x-e, y0, z-e], [x+e, y1, z+e]);
+        edge(draw, [x, y0, z], [x, y1, z]);
     }
     // Four edges at the feet and four at the top.
     for &y in &[y0, y1] {
-        edge(draw, [x0, y-e, z0-e], [x1, y+e, z0+e]);
-        edge(draw, [x0, y-e, z1-e], [x1, y+e, z1+e]);
-        edge(draw, [x0-e, y-e, z0], [x0+e, y+e, z1]);
-        edge(draw, [x1-e, y-e, z0], [x1+e, y+e, z1]);
+        edge(draw, [x0, y, z0], [x1, y, z0]);
+        edge(draw, [x0, y, z1], [x1, y, z1]);
+        edge(draw, [x0, y, z0], [x0, y, z1]);
+        edge(draw, [x1, y, z0], [x1, y, z1]);
     }
 }
 
