@@ -125,7 +125,6 @@ fn classify_entity(kind: &str) -> EntityClass {
                 | "dragon_fireball"
                 | "wind_charge"
                 | "breeze_wind_charge"
-                | "wind_charge"
         )
     {
         return EntityClass::Projectile;
