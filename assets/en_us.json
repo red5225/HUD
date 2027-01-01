@@ -1,0 +1,18 @@
+{
+  "nova_hud.category.resources": "Resources",
+  "nova_hud.category.display": "Display",
+  "nova_hud.setting.enabled": "Enable resource alerts",
+  "nova_hud.setting.enabled.tooltip": "Show or hide the resource counter overlay.",
+  "nova_hud.setting.show_all": "Show all tracked items",
+  "nova_hud.setting.show_all.tooltip": "When enabled, show every tracked count. When disabled, show the panel only for items below their minimum.",
+  "nova_hud.setting.alerts": "Tracked resources",
+  "nova_hud.setting.alerts.tooltip": "One item per row: namespace:item_id=minimum. Example: minecraft:totem_of_undying=1. Supports up to 64 items. Add or remove rows here.",
+  "nova_hud.setting.corner": "Panel corner",
+  "nova_hud.setting.corner.tooltip": "Choose where the resource panel appears.",
+  "nova_hud.setting.max_rows": "Maximum visible rows",
+  "nova_hud.setting.max_rows.tooltip": "Limits the number of resource rows shown at once. Additional tracked items are counted in a small footer.",
+  "nova_hud.corner.top_right": "Top right",
+  "nova_hud.corner.top_left": "Top left",
+  "nova_hud.corner.bottom_right": "Bottom right",
+  "nova_hud.corner.bottom_left": "Bottom left"
+}
