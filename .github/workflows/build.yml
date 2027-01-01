@@ -36,7 +36,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          PROJECT="$RUNNER_TEMP/nova_hud_project"
+          PROJECT="$RUNNER_TEMP/nova-hud"
           rm -rf "$PROJECT"
           cargo horizon-mod new "$PROJECT" --template native \
             --name "NOVA-HUD" --horizon "$HORIZON_BUILD"
@@ -44,17 +44,17 @@ jobs:
           find "$PROJECT" -maxdepth 2 -type f -print
 
       - name: Build native mod and package .hmod
-        working-directory: ${{ runner.temp }}/nova_hud_project
+        working-directory: ${{ runner.temp }}/nova-hud
         run: cargo horizon-mod build
 
       - name: Validate package
-        working-directory: ${{ runner.temp }}/nova_hud_project
+        working-directory: ${{ runner.temp }}/nova-hud
         run: cargo horizon-mod check target/horizon-mod/nova_hud.hmod
 
       - name: Upload .hmod artifact
         uses: actions/upload-artifact@v4
         with:
           name: NOVA-HUD-native-hmod
-          path: ${{ runner.temp }}/nova_hud_project/target/horizon-mod/nova_hud.hmod
+          path: ${{ runner.temp }}/nova-hud/target/horizon-mod/nova_hud.hmod
           if-no-files-found: error
           retention-days: 30
