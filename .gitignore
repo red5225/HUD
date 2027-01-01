@@ -1,0 +1,6 @@
+/target/
+/.horizon/
+/.cargo/
+/.DS_Store
+*.hmod
+*.hnmod
