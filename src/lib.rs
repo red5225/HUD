@@ -7,8 +7,8 @@
 //! hotbar, main inventory, armour and offhand. Container storage is not counted.
 
 use mod_api::{
-    self, ClientHost, ClientTickPreEvent, DrawContext, GuiRenderPostEvent, Hooks,
-    Identifier, ItemKey, MenuSlotKind, Registrar, RegistrationContext, SettingSpec,
+    self, ClientHost, ClientTickPreEvent, GuiRenderPostEvent, Hooks,
+    Identifier, ItemKey, MenuSlotBacking, Registrar, RegistrationContext, SettingSpec,
 };
 
 use std::sync::Mutex;
@@ -90,7 +90,7 @@ impl NovaResources {
             self.clear();
             return;
         };
-        let Some(kinds) = menu.slot_kinds(host) else {
+        let Some(slot_count) = menu.slot_count(host) else {
             self.clear();
             return;
         };
@@ -143,13 +143,16 @@ impl NovaResources {
         let mut totals = vec![0u32; tracked.len()];
         let mut seen_player_slots = [false; PLAYER_INVENTORY_SLOTS];
 
-        // MenuSlotKind::Player carries the inventory's own stable index,
-        // independent of menu layout and of how many container slots precede it.
-        for (menu_index, kind) in kinds.iter().enumerate() {
-            let MenuSlotKind::Player(inventory_index) = *kind else {
+        // MenuSlotBacking::Player identifies the actual player-owned storage,
+        // even when a chest, furnace or another container screen is open.
+        for menu_index in 0..slot_count {
+            let Some(MenuSlotBacking::Player(inventory_index)) =
+                menu.slot_backing(host, menu_index)
+            else {
+                // Container, ender-chest, crafting and mod-owned storage are
+                // deliberately excluded from the player's inventory total.
                 continue;
             };
-            let inventory_index = inventory_index as usize;
             if inventory_index >= PLAYER_INVENTORY_SLOTS || seen_player_slots[inventory_index] {
                 continue;
             }
