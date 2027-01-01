@@ -1,32 +1,31 @@
-# Horizon HUD Fixes — Entity ESP
+# Horizon Visuals — Entity ESP
 
-A client-side native Rust mod for Horizon. It uses Horizon's native entity-outline hook rather than drawing fixed-size boxes.
+A modular client-side Rust mod for Horizon. The implementation is split into entity classification, settings registration, and Horizon hook modules.
 
-## Features
+## Features in this build
 
-- Through-wall outlines for entities the client is currently rendering. Horizon renders glowing silhouettes into a separate target with no depth attachment, then composites them over the frame.
-- One master ESP toggle in **Options → Mods → Horizon HUD Fixes → Config**.
+- Horizon's native entity-outline hook for selected entity silhouettes.
 - Independent toggles for players, mobs, dropped items and XP orbs, projectiles, vehicles, and miscellaneous entities.
-- Independent color pickers for each group.
-- Configurable outline thickness.
-- Unknown/modded entity ids default to the mob group so they are not silently skipped.
-- Client-only: does not alter server state, packets, hitboxes, reach, damage, or collision.
+- Independent colour pickers for each group.
+- Adjustable global outline radius.
+- Unknown/modded entity IDs fall back to the mob category.
+- Unit tests covering representative entity classification.
 
-## Coverage notes
+The pinned Horizon renderer's outline pass is depth-independent, so supported silhouettes can remain visible through opaque walls. This is a visual client-side effect; it does not modify hitboxes, reach, damage, packets, or server state.
 
-The mod uses Horizon's `entity_outline` hook, which the pinned SDK documents as being asked for every mob, player, and other entity drawn by the client. Horizon's outline pipeline explicitly has no depth attachment, so opaque walls do not hide the silhouettes.
+## Scope notes
 
-Horizon documents a few built-in outline exclusions: the Ender Dragon, evoker fangs, eyes of ender, fishing bobbers, leash knots, and text displays. Entity culling still applies, and a client cannot outline entities the server has not sent to it. Unknown entity types are still outlined by default, but their group/color classification falls back to mobs.
+This version draws entity silhouettes, not rectangular hitbox frames. Horizon's renderer exclusions, entity culling, and server tracking still apply. Distance/name/health labels and a custom in-world editor are not included until the exact supported render and UI APIs are verified.
 
-The outline radius is global to the glowing-outline pass. A resource pack or shader pack that replaces the outline post-effect may use its own radius instead.
+See [docs/FEATURES.md](docs/FEATURES.md) for the feature map and limitations.
 
 ## Build
 
-Every push to `main` runs **Build Horizon ESP**. The workflow installs the Horizon mod tool pinned to the matching SDK commit, scaffolds a native **client-only** mod, copies the correctly namespaced language resources, checks the Rust source, builds the `.hmod`, verifies the ZIP package, and uploads it as `Horizon-HUD-Fixes-hmod`.
+Every push to main runs **Build Horizon ESP**. The workflow installs the Horizon mod tool pinned to the matching SDK revision, scaffolds a client-only native mod, checks and builds the Rust source, verifies the .hmod archive, and uploads it as **Horizon-HUD-Fixes-hmod**.
 
 1. Open the repository's **Actions** tab.
 2. Open the latest **Build Horizon ESP** run.
 3. Wait for the build job to complete successfully.
-4. Download the `Horizon-HUD-Fixes-hmod` artifact.
+4. Download the **Horizon-HUD-Fixes-hmod** artifact.
 
-This package targets the Horizon build pinned in `.github/workflows/build.yml`. Install it only into a matching Horizon instance.
+This package targets the Horizon build pinned in the workflow; use it with a matching Horizon instance.
