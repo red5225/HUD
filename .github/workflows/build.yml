@@ -40,9 +40,10 @@ jobs:
           cargo horizon-mod new "$PROJECT" --template native \
             --name "NOVA-HUD" --horizon "$HORIZON_BUILD"
           cp -R src/. "$PROJECT/src/"
-          mkdir -p "$PROJECT/assets/nova_hud/lang"
+          mkdir -p "$PROJECT/assets/nova_hud"
           if [[ -d assets ]]; then
-            cp -R assets/. "$PROJECT/assets/nova_hud/"
+            # Keep the repository's assets/<mod id>/... tree intact.
+            cp -R assets/. "$PROJECT/assets/"
           fi
           # This is a client HUD: it reads local inventory and changes no server state.
           sed -i 's/^side = "both"/side = "client"/' "$PROJECT/horizon-mod.toml"
