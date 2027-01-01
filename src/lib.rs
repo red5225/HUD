@@ -1,11 +1,13 @@
 //! NOVA-HUD: a minimal, borderless native hotbar for Horizon.
 //!
-//! Replaces only the vanilla "hotbar" GUI layer. Slot identities are obtained
+//! Replaces only Horizon's namespaced vanilla "minecraft:hotbar" GUI layer. Slot identities are obtained
 //! from the current menu's typed Player(0..=8) layout, not guessed indices.
 
 use mod_api::{
     self, ClientHost, Flow, GuiLayerPreEvent, Hooks, MenuSlotKind,
 };
+
+const HOTBAR_LAYER: &str = "minecraft:hotbar";
 
 #[derive(Default)]
 struct NovaHud;
@@ -17,7 +19,9 @@ impl Hooks for NovaHud {
         host: &dyn ClientHost,
         event: &mut GuiLayerPreEvent<'_>,
     ) -> Flow {
-        if event.layer != "hotbar" {
+        // Horizon passes registry-qualified layer ids (see its HUD renderer),
+        // so the vanilla hotbar is "minecraft:hotbar", not "hotbar".
+        if event.layer != HOTBAR_LAYER {
             return Flow::Continue;
         }
 
