@@ -14,7 +14,10 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  HORIZON_BUILD: 22d8ef96c049eb98cd400e4466524e823ed6a1b0
+  # Use the newest published/signed Horizon SDK tag rather than an unreleased
+  # main-branch commit. This SDK includes text-list settings and inventory
+  # slot backing required by NOVA-HUD.
+  HORIZON_BUILD: 0632bb989214233e82dcd837950a521c15d97d02
 
 jobs:
   build:
