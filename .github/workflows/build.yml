@@ -45,9 +45,14 @@ jobs:
             cp assets/horizon_hud_fixes/lang/en_us.json \
               "$PROJECT/assets/horizon_hud_fixes/lang/en_us.json"
           fi
-          # This mod registers client hooks and should only load on clients.
+          # Keep the mod ID stable, but increment its manifest version on EVERY CI build.
+          # Horizon includes package source files in its native build key; changing this
+          # manifest field makes the new package a new build input, so the launcher rebuilds it.
+          VERSION="1.0.${GITHUB_RUN_NUMBER}"
           sed -i 's/^side = "both"$/side = "client"/' "$PROJECT/horizon-mod.toml"
-          echo "Generated native project:"
+          sed -i "s/^version = .*/version = \"${VERSION}\"/" "$PROJECT/horizon-mod.toml"
+          grep -q "^version = \"${VERSION}\"$" "$PROJECT/horizon-mod.toml"
+          echo "Generated native project (fresh build version ${VERSION}):"
           cat "$PROJECT/horizon-mod.toml"
 
       - name: Check Rust mod against pinned SDK
