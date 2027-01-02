@@ -55,13 +55,12 @@ pub(crate) fn tick(
         let Some(target) = host.player(info.player.uuid).map(|player| player.entity()) else {
             continue;
         };
-        if host.entity_is_alive(target) != Some(true) {
-            continue;
-        }
-        let Some([x, y, z]) = host.entity_eye_position(target) else {
+        let Some([x, feet_y, z]) = host.entity_position(target) else {
             continue;
         };
 
+        // Player eye height is approximately 1.62 blocks above the feet.
+        let y = feet_y + 1.62;
         let dx = x - origin[0];
         let dy = y - origin[1];
         let dz = z - origin[2];
