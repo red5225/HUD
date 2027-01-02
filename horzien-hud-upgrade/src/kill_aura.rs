@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 /// Servers where you have permission to use this, written as you join them,
 /// e.g. "play.example.net". The default port (:25565) may be left off.
 /// This repository is public, so anything added here is visible to others.
-const ALLOWED_SERVERS: &[&str] = &[];
+const ALLOWED_SERVERS: &[&str] = &["Mythmc.net"];
 
 /// True in the owned singleplayer world or on an allowlisted server. A missing
 /// `client_server()` means there is no logged-in world, so this is false.
