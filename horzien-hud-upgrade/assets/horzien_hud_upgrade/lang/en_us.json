@@ -1,0 +1,15 @@
+{
+  "horzien_hud_upgrade.category.general": "General",
+  "horzien_hud_upgrade.category.aim": "Aim Assist",
+  "horzien_hud_upgrade.category.attack": "Auto Attack",
+  "horzien_hud_upgrade.setting.enabled": "Enable Horzien HUD Upgrade",
+  "horzien_hud_upgrade.setting.enabled.tooltip": "Only runs when this client owns an integrated singleplayer world. It stays off on remote multiplayer servers.",
+  "horzien_hud_upgrade.setting.aim_radius": "Target circle radius",
+  "horzien_hud_upgrade.setting.aim_radius.tooltip": "Angular radius around your current crosshair, in degrees. Smaller values require a closer target.",
+  "horzien_hud_upgrade.setting.smoothness": "Aim smoothness",
+  "horzien_hud_upgrade.setting.smoothness.tooltip": "How much of the remaining angle is corrected each tick. Higher values turn faster.",
+  "horzien_hud_upgrade.setting.auto_attack": "Auto attack",
+  "horzien_hud_upgrade.setting.auto_attack.tooltip": "Clicks the normal attack mapping only after Horizon confirms the selected living target is in attack reach.",
+  "horzien_hud_upgrade.setting.attack_delay_ticks": "Attack delay (ticks)",
+  "horzien_hud_upgrade.setting.attack_delay_ticks.tooltip": "Minimum ticks between automatic attacks. 20 ticks is approximately one second."
+}
