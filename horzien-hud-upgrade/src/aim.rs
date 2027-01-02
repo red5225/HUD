@@ -50,9 +50,9 @@ pub(crate) fn tick(
     let mut best: Option<(f32, EntityRef, f32, f32)> = None;
 
     // The player-info table is the client-visible roster. Resolve each UUID to a
-    // live entity handle; no entity is invented or queried from the server.
+    // live player handle through the shared PlayersHost API.
     for info in players {
-        let Some(target) = host.entity_by_uuid(info.player.uuid) else {
+        let Some(target) = host.player(info.player.uuid).map(|player| player.entity()) else {
             continue;
         };
         if host.entity_is_alive(target) != Some(true) {
