@@ -55,7 +55,7 @@ pub(crate) fn tick(
         let Some(target) = host.player(info.player.uuid).map(|player| player.entity()) else {
             continue;
         };
-        let Some([x, feet_y, z]) = host.entity_position(target) else {
+        let Some([x, feet_y, z]) = target.position(host) else {
             continue;
         };
 
