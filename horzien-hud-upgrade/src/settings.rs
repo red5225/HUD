@@ -76,4 +76,31 @@ pub(crate) fn register(registrar: &mut dyn Registrar) {
     {
         let _ = registrar.categorize_setting("attack_delay_ticks", ATTACK);
     }
+
+    if registrar
+        .register_setting(
+            SettingSpec::toggle("kill_aura", "horzien_hud_upgrade.setting.kill_aura", false)
+                .tooltip("horzien_hud_upgrade.setting.kill_aura.tooltip"),
+        )
+        .is_ok()
+    {
+        let _ = registrar.categorize_setting("kill_aura", ATTACK);
+    }
+
+    if registrar
+        .register_setting(
+            SettingSpec::range(
+                "kill_aura_radius",
+                "horzien_hud_upgrade.setting.kill_aura_radius",
+                1.0,
+                4.2,
+                0.1,
+                3.0,
+            )
+            .tooltip("horzien_hud_upgrade.setting.kill_aura_radius.tooltip"),
+        )
+        .is_ok()
+    {
+        let _ = registrar.categorize_setting("kill_aura_radius", ATTACK);
+    }
 }
