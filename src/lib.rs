@@ -8,6 +8,8 @@ use mod_api::{
     RegistrationContext,
 };
 
+const MOD_ID: &str = "horizon_hud_fixes";
+
 #[derive(Default)]
 struct HorizonVisuals;
 
@@ -17,10 +19,11 @@ impl Hooks for HorizonVisuals {
         settings::register(registrar);
     }
 
-    /// Horizon's outline pass has no depth attachment, so selected silhouettes remain
-    /// visible behind opaque world geometry. This is a local visual effect only.
+    /// Colour the entity's native outline. The renderer controls which entities are
+    /// submitted; this hook does not create entities or alter server state.
     fn entity_outline(&self, host: &dyn ClientHost, event: &mut EntityOutlineEvent<'_>) {
-        if !host.setting_bool("enabled").unwrap_or(false) {
+        // Horizon keeps disabled mods in the process until its next native rebuild.
+        if !host.on(MOD_ID) || !host.setting_bool("enabled").unwrap_or(false) {
             return;
         }
 
@@ -40,7 +43,7 @@ impl Hooks for HorizonVisuals {
         host: &dyn ClientHost,
         event: &mut EntityOutlineRadiusEvent,
     ) {
-        if !host.setting_bool("enabled").unwrap_or(false) {
+        if !host.on(MOD_ID) || !host.setting_bool("enabled").unwrap_or(false) {
             return;
         }
 
