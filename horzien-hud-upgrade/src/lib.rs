@@ -2,7 +2,7 @@
 mod aim;
 mod settings;
 
-use mod_api::{ClientHost, Hooks, Registrar, RegistrationContext};
+use mod_api::{ClientHost, ClientTickPreEvent, Hooks, Registrar, RegistrationContext};
 use std::sync::atomic::AtomicU64;
 
 const MOD_ID: &str = "horzien_hud_upgrade";
@@ -19,9 +19,8 @@ impl Hooks for HorzienHudUpgrade {
         settings::register(registrar);
     }
 
-    /// Runs before each client tick. The integrated-local check is authoritative:
-    /// remote multiplayer sessions never receive aim or attack input from this mod.
-    fn client_tick_pre(&self, host: &mut dyn ClientHost) {
+    /// Runs before each client tick. Remote multiplayer sessions never activate this mod.
+    fn client_tick_pre(&self, host: &mut dyn ClientHost, _event: &mut ClientTickPreEvent) {
         if !host.on(MOD_ID) || !host.setting_bool("enabled").unwrap_or(false) {
             aim::clear_target(host);
             return;
@@ -37,10 +36,6 @@ impl Hooks for HorzienHudUpgrade {
         }
 
         let tick = self.ticks.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        aim::tick(
-            host,
-            tick,
-            &self.last_attack_tick,
-        );
+        aim::tick(host, tick, &self.last_attack_tick);
     }
 }
